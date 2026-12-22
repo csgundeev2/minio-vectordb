@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MinIO VectorDB</title>
+<link rel="stylesheet" href="/static/style.css">
+<script defer src="/static/app.js"></script>
+</head>
+<body>
+<header><div class="brand"><span class="mark">M</span><div><h1>MinIO VectorDB</h1><p>PDF document retrieval</p></div></div><span class="system" id="system">Connecting…</span></header>
+<main>
+<section class="summary">
+<div><span>Object bucket</span><strong id="bucket">—</strong></div>
+<div><span>Indexed chunks</span><strong id="chunks">—</strong></div>
+<div><span>Embedding model</span><strong id="embedding">—</strong></div>
+<div><span>Language model</span><strong id="llm">—</strong></div>
+</section>
+<div class="layout">
+<aside>
+<section class="panel">
+<h2>Upload a PDF</h2>
+<p class="muted">Save a PDF to AIStor and index its text in ChromaDB.</p>
+<form id="upload-form">
+<label class="drop" for="pdf"><span class="upload-icon">↑</span><strong id="file-label">Choose a PDF</strong><small id="limit">PDF files only</small></label>
+<input type="file" id="pdf" accept=".pdf,application/pdf" required>
+<button id="upload-btn" type="submit">Upload &amp; index</button>
+</form>
+<p class="status" id="upload-status" role="status"></p>
+</section>
+<section class="panel">
+<div class="heading"><h2>Documents</h2><button type="button" class="secondary" id="refresh">Refresh</button></div>
+<div id="documents" aria-live="polite"><p class="muted">Loading documents…</p></div>
+</section>
+</aside>
+<section class="panel chat">
+<h2>Ask your documents</h2>
+<p class="muted">Answers use retrieved PDF excerpts as context.</p>
+<form id="ask-form">
+<div class="filters"><label>Search scope<select id="scope"><option value="">All indexed documents</option></select></label><label>Retrieved chunks<select id="top-k"><option>1</option><option>2</option><option selected>3</option><option>5</option><option>10</option></select></label></div>
+<label for="question">Question</label>
+<textarea id="question" rows="4" required maxlength="4000" placeholder="What are the main objectives of the work plan?"></textarea>
+<button id="ask-btn" type="submit">Ask question <span>→</span></button>
+</form>
+<p class="status" id="ask-status" role="status"></p>
+<div class="result" id="result" hidden>
+<h3>Answer</h3><div id="answer" class="answer" aria-live="polite"></div>
+<h3>Retrieved sources</h3><p class="muted small">Cosine distance: lower values indicate closer matches.</p>
+<div id="sources"></div>
+</div>
+</section>
+</div>
+</main>
+<footer>AIStor · ChromaDB · Ollama</footer>
+</body>
+</html>

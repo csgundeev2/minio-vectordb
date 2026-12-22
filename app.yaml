@@ -1,0 +1,92 @@
+apiVersion: v1
+kind: Secret
+metadata:
+  name: minio-vectordb-secret
+type: Opaque
+stringData:
+  MINIO_ACCESS_KEY: "admin"
+  MINIO_SECRET_KEY: "admin1234"
+  
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: minio-vectordb-config
+data:
+  # Use the real S3 API service name and port from kubectl get svc -n aistor-server.
+  MINIO_ENDPOINT: "aistor-server.aistor-server.svc.cluster.local:443"
+  MINIO_SECURE: "true"
+  # Local lab only: keep HTTPS but skip server certificate verification.
+  MINIO_CERT_CHECK: "false"
+  MINIO_BUCKET: "documents"
+  # For Ollama running on your Windows host:
+  OLLAMA_URL: "http://host.docker.internal:11434"
+  # For Ollama in Kubernetes, use: http://ollama.default.svc.cluster.local:11434
+  EMBEDDING_MODEL: "nomic-embed-text"
+  LLM_MODEL: "gemma4:26b"
+  OLLAMA_TIMEOUT: "300"
+  CHROMA_HOST: "chromadb"
+  CHROMA_PORT: "8000"
+  CHROMA_COLLECTION: "documents"
+  MAX_PDF_MB: "25"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: minio-vectordb
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: minio-vectordb
+  template:
+    metadata:
+      labels:
+        app: minio-vectordb
+      annotations:
+        linkerd.io/inject: disabled
+    spec:
+      containers:
+        - name: app
+          image: yklee2002/minio-vectordb
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: minio-vectordb-config
+            - secretRef:
+                name: minio-vectordb-secret
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 15
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: "2"
+              memory: 500Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: minio-vectordb
+spec:
+  type: ClusterIP
+  selector:
+    app: minio-vectordb
+  ports:
+    - name: http
+      port: 8000
+      targetPort: http

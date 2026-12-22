@@ -1,0 +1,7 @@
+.git
+.venv
+__pycache__
+*.pdf
+.env
+tests
+k8s
