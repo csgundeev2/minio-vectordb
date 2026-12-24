@@ -50,7 +50,7 @@ spec:
     spec:
       containers:
         - name: app
-          image: yklee2002/minio-vectordb
+          image: csgundees/minio-vectordb
           imagePullPolicy: Always
           ports:
             - name: http
